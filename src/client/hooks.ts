@@ -221,8 +221,9 @@ export function useField<T = unknown>(
         conflict: existing?.conflict,
         updatedAt: Date.now(),
       });
+      setDraft((prev) => (prev && prev.key === fieldKey ? null : prev));
     },
-    [db, appId, fieldId]
+    [db, appId, fieldId, fieldKey]
   );
 
   const setValue = useCallback(
