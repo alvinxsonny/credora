@@ -57,17 +57,17 @@ export const step1Schema = z.object({
 });
 
 export const step2Schema = z.object({
-  "work.employmentType": FIELD_REGISTRY["work.employmentType"].schema,
+  "work.employmentType": FIELD_REGISTRY["work.employmentType"].schema.default("salaried"),
   "work.employer": FIELD_REGISTRY["work.employer"].schema,
   "work.monthlyIncome": FIELD_REGISTRY["work.monthlyIncome"].schema,
-  "work.existingEmis": FIELD_REGISTRY["work.existingEmis"].schema,
+  "work.existingEmis": FIELD_REGISTRY["work.existingEmis"].schema.default(0),
   "work.yearsExperience": FIELD_REGISTRY["work.yearsExperience"].schema,
 });
 
 export const step3Schema = z.object({
-  "loan.product": FIELD_REGISTRY["loan.product"].schema,
-  "loan.amount": FIELD_REGISTRY["loan.amount"].schema,
-  "loan.tenure": FIELD_REGISTRY["loan.tenure"].schema,
+  "loan.product": FIELD_REGISTRY["loan.product"].schema.default("personal"),
+  "loan.amount": FIELD_REGISTRY["loan.amount"].schema.default(500000),
+  "loan.tenure": FIELD_REGISTRY["loan.tenure"].schema.default(36),
   "loan.purpose": FIELD_REGISTRY["loan.purpose"].schema,
 });
 
