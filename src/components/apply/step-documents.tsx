@@ -1,12 +1,34 @@
 "use client";
 
-import { FileUp, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import { useLiveQuery } from "dexie-react-hooks";
+import type { CredoraLocalDb, LocalUploadRecord } from "@/client/local-db";
+import { UploadRow } from "./upload-row";
 
 interface StepDocumentsProps {
+  db: CredoraLocalDb | null;
+  appId: string;
+  isOnline: boolean;
   lockedReason?: string;
+  readOnly?: boolean;
 }
 
-export function StepDocuments({ lockedReason }: StepDocumentsProps) {
+export function StepDocuments({
+  db,
+  appId,
+  isOnline,
+  lockedReason,
+  readOnly,
+}: StepDocumentsProps) {
+  const uploads = useLiveQuery(
+    async () => {
+      if (!db || !appId) return [];
+      return db.uploads.where("appId").equals(appId).toArray();
+    },
+    [db, appId],
+    [] as LocalUploadRecord[]
+  );
+
   if (lockedReason) {
     return (
       <div className="rounded-xl border border-cloud-200 bg-cloud-50 p-6 text-center">
@@ -21,25 +43,37 @@ export function StepDocuments({ lockedReason }: StepDocumentsProps) {
     );
   }
 
+  const bySlot = new Map(uploads.map((u) => [u.slot, u]));
+
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-cloud-200 bg-cloud-50 p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cloud-200 bg-cloud-100 text-charcoal-900">
-            <FileUp className="h-4 w-4" />
-          </span>
-          <div>
-            <h3 className="text-sm font-semibold text-charcoal-900">
-              ID proof &amp; Income proof
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-charcoal-600">
-              Steps 1 to 3 are complete and Document upload is unlocked.
-              Resumable 256 KB chunked uploads (SHA-256 verification only, demo
-              mode) will be enabled in Phase 6.
-            </p>
-          </div>
-        </div>
-      </div>
+      <p className="text-xs text-charcoal-600">
+        Demo mode: files are split into 256 KB chunks and only SHA-256 hashes
+        are recorded on the server (max 5 MB per file). Same-device reloads
+        resume automatically.
+      </p>
+
+      <UploadRow
+        db={db}
+        appId={appId}
+        slot="idProof"
+        title="ID proof (demo)"
+        description="Any sample PDF or image up to 5 MB."
+        record={bySlot.get("idProof")}
+        isOnline={isOnline}
+        readOnly={readOnly}
+      />
+
+      <UploadRow
+        db={db}
+        appId={appId}
+        slot="incomeProof"
+        title="Income proof (demo)"
+        description="Any sample payslip or statement up to 5 MB."
+        record={bySlot.get("incomeProof")}
+        isOnline={isOnline}
+        readOnly={readOnly}
+      />
     </div>
   );
 }
