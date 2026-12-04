@@ -77,6 +77,24 @@ export type CredoraLocalDb = Dexie & {
 
 const dbCache = new Map<string, CredoraLocalDb>();
 
+export function isIndexedDbAvailable(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return "indexedDB" in window && window.indexedDB !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function isQuotaExceededError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const name = (err as { name?: string }).name;
+  return (
+    name === "QuotaExceededError" ||
+    name === "NS_ERROR_DOM_QUOTA_REACHED"
+  );
+}
+
 export function getLocalDb(userId: string): CredoraLocalDb {
   const existing = dbCache.get(userId);
   if (existing) return existing;

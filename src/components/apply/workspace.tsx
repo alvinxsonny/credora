@@ -20,6 +20,7 @@ import {
 } from "@/client/snapshot";
 import type { StepNumber } from "@/lib/fields";
 import { STEPS } from "@/lib/steps";
+import { isIndexedDbAvailable } from "@/client/local-db";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -158,6 +159,26 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
         openPanels: { compareTenures: open },
       });
     }
+  }
+
+  if (typeof window !== "undefined" && !isIndexedDbAvailable()) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-cloud-50 px-6 text-center">
+        <Card className="w-full max-w-md bg-cloud-100 p-6">
+          <h1 className="text-lg font-semibold text-charcoal-900">
+            Local storage unavailable
+          </h1>
+          <p className="mt-1.5 text-sm text-charcoal-600">
+            Credora requires browser IndexedDB to save and sync your loan
+            application offline. Please enable site storage or exit private
+            browsing mode.
+          </p>
+          <Link href="/dashboard" className="mt-5 inline-block">
+            <Button variant="outline">Back to dashboard</Button>
+          </Link>
+        </Card>
+      </main>
+    );
   }
 
   if (!appId) {

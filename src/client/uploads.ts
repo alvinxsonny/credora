@@ -1,6 +1,6 @@
 "use client";
 
-import type { CredoraLocalDb } from "./local-db";
+import { isQuotaExceededError, type CredoraLocalDb } from "./local-db";
 
 export const UPLOAD_CHUNK_SIZE = 256 * 1024;
 export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
@@ -21,18 +21,27 @@ export async function startOrResumeUpload(
   const totalChunks = Math.ceil(file.size / UPLOAD_CHUNK_SIZE);
   const key = `${appId}:${slot}`;
 
-  await db.uploads.put({
-    key,
-    appId,
-    slot,
-    blob: file,
-    fileName: file.name,
-    size: file.size,
-    nextChunk: 0,
-    totalChunks,
-    status: "uploading",
-    updatedAt: Date.now(),
-  });
+  try {
+    await db.uploads.put({
+      key,
+      appId,
+      slot,
+      blob: file,
+      fileName: file.name,
+      size: file.size,
+      nextChunk: 0,
+      totalChunks,
+      status: "uploading",
+      updatedAt: Date.now(),
+    });
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      throw new Error(
+        "Browser storage quota exceeded. Free up space or try a smaller file."
+      );
+    }
+    throw err;
+  }
 
   if (isOnline) {
     await resumeStoredUpload(db, appId, slot, isOnline);
