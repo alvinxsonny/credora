@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Copy, Check, LogOut, FileText } from "lucide-react";
+import { Copy, Check, LogOut, FileText } from "lucide-react";
 import { AuthGuard, type AuthGuardContext } from "@/components/auth/auth-guard";
 import { signOut } from "@/lib/auth-client";
 import { clearLocalUserMarker } from "@/lib/local-auth-marker";
+import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ApplicationSummary {
   id: string;
@@ -107,17 +109,7 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
     <div className="min-h-screen bg-cloud-50 text-charcoal-900">
       <header className="border-b border-cloud-200 bg-cloud-50">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <span className="text-lg font-semibold tracking-[-0.03em]">
-              Credora
-            </span>
-            <span
-              aria-hidden="true"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-orange-500 text-white"
-            >
-              <ArrowRight className="h-3 w-3 stroke-[2.5]" />
-            </span>
-          </Link>
+          <Logo href="/" size="md" />
 
           <div className="flex items-center gap-4">
             <div className="text-right">
@@ -195,8 +187,9 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
         ) : null}
 
         {loadingApps ? (
-          <div className="rounded-xl border border-cloud-200 bg-cloud-100 p-8 text-sm text-charcoal-600">
-            Loading applications…
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-36 w-full rounded-xl bg-cloud-100" />
+            <Skeleton className="h-36 w-full rounded-xl bg-cloud-100" />
           </div>
         ) : appsError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
@@ -226,9 +219,12 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
                     <span className="font-mono text-xs text-charcoal-600">
                       {app.referenceNo ?? `DRAFT-${app.id.slice(0, 8)}`}
                     </span>
-                    <span className="rounded-full border border-cloud-200 bg-cloud-50 px-2.5 py-0.5 text-xs font-medium capitalize text-charcoal-900">
+                    <Badge
+                      variant="outline"
+                      className="border-cloud-200 bg-cloud-50 capitalize text-charcoal-900"
+                    >
                       {app.status}
-                    </span>
+                    </Badge>
                   </div>
                   <p className="mt-3 text-sm font-medium text-charcoal-900">
                     Loan Application
