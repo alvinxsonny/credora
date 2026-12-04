@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 export function LandingNavbar() {
@@ -38,6 +39,7 @@ export function LandingNavbar() {
         </nav>
 
         <div className="flex items-center justify-end gap-2">
+          <ThemeToggle />
           <Link href="/sign-in">
             <Button
               variant="ghost"
@@ -50,7 +52,7 @@ export function LandingNavbar() {
           <Link href="/sign-up">
             <Button
               size="sm"
-              className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+              className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
             >
               Start an application
             </Button>

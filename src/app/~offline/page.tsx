@@ -22,7 +22,7 @@ export default function OfflinePage() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href="/dashboard">
-            <Button className="bg-charcoal-900 text-white hover:bg-charcoal-800">
+            <Button className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800">
               Open dashboard
               <ArrowRight className="ml-1.5 h-4 w-4" />
             </Button>

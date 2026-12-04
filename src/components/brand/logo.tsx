@@ -37,14 +37,6 @@ export function Logo({
     <span className={cn("inline-flex flex-col", className)}>
       <span className="inline-flex items-center gap-2">
         <span
-          className={cn(
-            "font-semibold tracking-[-0.03em] text-charcoal-900",
-            textClasses
-          )}
-        >
-          Credora
-        </span>
-        <span
           aria-hidden="true"
           className={cn(
             "inline-flex items-center justify-center bg-orange-500 text-white",
@@ -52,6 +44,14 @@ export function Logo({
           )}
         >
           <ArrowRight className={cn("stroke-[2.5]", iconClasses)} />
+        </span>
+        <span
+          className={cn(
+            "font-semibold tracking-[-0.03em] text-charcoal-900",
+            textClasses
+          )}
+        >
+          Credora
         </span>
       </span>
       {showTagline ? (

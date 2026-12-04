@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check, Lock, Sparkles, Wifi } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 export function LandingHero() {
   const router = useRouter();
@@ -54,14 +53,11 @@ export function LandingHero() {
           transition={{ duration: 0.35 }}
           className="text-left"
         >
-          <Badge
-            variant="outline"
-            className="border-cloud-200 bg-cloud-100 px-3 py-1 font-mono text-xs text-charcoal-600"
-          >
-            Credit That Moves You Forward
-          </Badge>
+          <p className="font-mono text-xs font-medium tracking-tight text-orange-500">
+            # Credit That Moves You Forward
+          </p>
 
-          <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em] text-charcoal-900 sm:text-5xl lg:text-6xl lg:leading-[1.05]">
+          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-charcoal-900 sm:text-5xl lg:text-6xl lg:leading-[1.05]">
             A loan application that never loses your place.
           </h1>
 
@@ -75,7 +71,7 @@ export function LandingHero() {
             <Link href="/sign-up">
               <Button
                 size="lg"
-                className="bg-charcoal-900 px-5 text-white hover:bg-charcoal-800"
+                className="bg-charcoal-900 px-5 text-cloud-50 hover:bg-charcoal-800"
               >
                 Start an application
                 <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -174,7 +170,7 @@ export function LandingHero() {
                       s === 3
                         ? "border-orange-500 bg-orange-100/60 font-semibold text-charcoal-900"
                         : s < 3
-                          ? "border-cloud-200 bg-charcoal-900 text-white"
+                          ? "border-cloud-200 bg-charcoal-900 text-cloud-50"
                           : "border-cloud-200 bg-cloud-100 text-charcoal-600"
                     }`}
                   >

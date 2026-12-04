@@ -105,7 +105,7 @@ export function ConflictCard({ conflicts, onResolve }: ConflictCardProps) {
                   <Button
                     type="submit"
                     size="xs"
-                    className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+                    className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
                   >
                     Save custom
                   </Button>
@@ -124,7 +124,7 @@ export function ConflictCard({ conflicts, onResolve }: ConflictCardProps) {
                     type="button"
                     size="xs"
                     onClick={() => void onResolve(field.fieldId, "mine")}
-                    className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+                    className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
                   >
                     Keep yours
                   </Button>

@@ -59,7 +59,7 @@ export function StepReview({
               Application submitted
             </h2>
           </div>
-          <Badge className="bg-charcoal-900 font-mono text-white">
+          <Badge className="bg-charcoal-900 font-mono text-cloud-50">
             {application.referenceNo}
           </Badge>
         </div>
@@ -238,7 +238,7 @@ export function StepReview({
           type="button"
           disabled={!permissions.canSubmit || submitting || !isOnline}
           onClick={() => void handleSubmit()}
-          className="w-full bg-charcoal-900 text-white hover:bg-charcoal-800"
+          className="w-full bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
         >
           {submitting ? "Submitting…" : "Submit application"}
         </Button>

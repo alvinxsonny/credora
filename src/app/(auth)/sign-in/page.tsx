@@ -170,7 +170,7 @@ export default function SignInPage() {
             <Button
               type="submit"
               disabled={loading || demoLoading}
-              className="w-full bg-charcoal-900 text-white hover:bg-charcoal-800"
+              className="w-full bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
             >
               {loading ? "Signing in…" : "Sign in"}
             </Button>

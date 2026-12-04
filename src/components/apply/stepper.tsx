@@ -61,7 +61,7 @@ export function Stepper({
                     : !isUnlocked
                       ? "bg-cloud-200 text-charcoal-600"
                       : isPast
-                        ? "bg-charcoal-900 text-white"
+                        ? "bg-charcoal-900 text-cloud-50"
                         : "bg-cloud-200 text-charcoal-600"
                 )}
               >

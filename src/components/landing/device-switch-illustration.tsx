@@ -78,7 +78,7 @@ export function DeviceSwitchIllustration() {
           </div>
 
           {/* Phone frame */}
-          <div className="mx-auto w-full max-w-xs rounded-xl border border-cloud-200 bg-charcoal-900 p-4 text-white">
+          <div className="mx-auto w-full max-w-xs rounded-xl border border-cloud-200 bg-[#141416] p-4 text-[#FBFAF8]">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2 text-xs font-medium">
                 <Smartphone className="h-4 w-4 text-orange-400" />
@@ -89,7 +89,7 @@ export function DeviceSwitchIllustration() {
               </span>
             </div>
 
-            <div className="mt-4 space-y-3 rounded-lg border border-white/10 bg-charcoal-800 p-3.5">
+            <div className="mt-4 space-y-3 rounded-lg border border-white/10 bg-[#1D1D21] p-3.5">
               <p className="text-xs font-medium text-orange-400">
                 Continue where you left off
               </p>

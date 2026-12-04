@@ -145,7 +145,7 @@ export function DevicesPopover({
                 type="submit"
                 size="xs"
                 disabled={saving}
-                className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+                className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
               >
                 Save
               </Button>

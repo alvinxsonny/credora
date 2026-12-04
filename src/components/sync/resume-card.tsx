@@ -102,7 +102,7 @@ export function ResumeCard({
             type="button"
             size="sm"
             onClick={onResume}
-            className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+            className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
           >
             Resume
             <ArrowRight className="ml-1.5 h-3.5 w-3.5" />

@@ -20,6 +20,7 @@ import { clearUserLocalDb, getDeviceIdentity, type LocalAppCacheRecord } from "@
 import type { OtherDeviceSnapshot } from "@/client/engine";
 import { useLocalDb } from "@/client/hooks";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { ResumeCard } from "@/components/sync/resume-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -213,7 +214,8 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Logo href="/" size="md" />
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
             <div className="text-right">
               <p className="text-sm font-medium text-charcoal-900">
                 {ctx.name}
@@ -258,7 +260,7 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
             type="button"
             disabled={creating || ctx.isOfflineFallback}
             onClick={handleCreateApplication}
-            className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+            className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
           >
             <Plus className="mr-1.5 h-4 w-4" />
             {creating ? "Creating…" : "Start new application"}

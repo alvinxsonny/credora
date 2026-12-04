@@ -82,7 +82,7 @@ export function OfflineAndConflicts() {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-medium">
-              <span className="rounded-md bg-charcoal-900 px-2.5 py-1 text-white">
+              <span className="rounded-md bg-charcoal-900 px-2.5 py-1 text-cloud-50">
                 Keep yours
               </span>
               <span className="rounded-md border border-cloud-200 bg-cloud-50 px-2.5 py-1 text-charcoal-900">

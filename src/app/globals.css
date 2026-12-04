@@ -14,6 +14,7 @@
   --orange-500: #ff6a13;
   --orange-400: #ff8a3d;
   --orange-100: #ffe8d6;
+  --grid-line: rgba(20, 20, 22, 0.045);
 
   --background: var(--cloud-50);
   --foreground: var(--charcoal-900);
@@ -34,6 +35,19 @@
   --input: var(--cloud-200);
   --ring: var(--orange-500);
   --radius: 0.625rem;
+}
+
+.dark {
+  --cloud-50: #111113;
+  --cloud-100: #19191d;
+  --cloud-200: #292930;
+  --charcoal-900: #f5f4f0;
+  --charcoal-800: #e4e2da;
+  --charcoal-600: #a1a1aa;
+  --orange-500: #ff6a13;
+  --orange-400: #ff8a3d;
+  --orange-100: #331e12;
+  --grid-line: rgba(255, 255, 255, 0.045);
 }
 
 @theme inline {
@@ -83,6 +97,10 @@
   body {
     @apply bg-cloud-50 text-charcoal-900 font-sans antialiased;
     position: relative;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
   body::before {
@@ -91,7 +109,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 60;
-    opacity: 0.038;
+    opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-repeat: repeat;
     background-size: 200px 200px;

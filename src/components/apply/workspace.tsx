@@ -22,6 +22,7 @@ import type { StepNumber } from "@/lib/fields";
 import { STEPS } from "@/lib/steps";
 import { isIndexedDbAvailable } from "@/client/local-db";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -308,6 +309,7 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <ActivityDrawer appId={appId} />
             <Link href="/dashboard">
               <Button
@@ -371,7 +373,7 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
             <Link href="/sign-in">
               <Button
                 size="xs"
-                className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+                className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
               >
                 Sign in again
               </Button>
@@ -480,7 +482,7 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
                   onClick={() =>
                     handleSelectStep(Math.min(5, step + 1) as StepNumber)
                   }
-                  className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+                  className="bg-charcoal-900 text-cloud-50 hover:bg-charcoal-800"
                 >
                   Next step
                   <ArrowRight className="ml-1.5 h-4 w-4" />

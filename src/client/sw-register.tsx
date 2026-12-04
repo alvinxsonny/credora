@@ -73,7 +73,7 @@ export function SwRegister() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-3 rounded-xl border border-cloud-200 bg-charcoal-900 px-4 py-2.5 text-xs text-white"
+      className="fixed bottom-4 left-4 z-50 flex items-center gap-3 rounded-xl border border-cloud-200 bg-charcoal-900 px-4 py-2.5 text-xs text-cloud-50"
     >
       <RefreshCw className="h-3.5 w-3.5 text-orange-400" />
       <span>Update available</span>
@@ -89,7 +89,7 @@ export function SwRegister() {
         type="button"
         aria-label="Dismiss update notice"
         onClick={() => setDismissed(true)}
-        className="text-white/60 hover:text-white"
+        className="text-cloud-50/60 hover:text-cloud-50"
       >
         <X className="h-3.5 w-3.5" />
       </button>
