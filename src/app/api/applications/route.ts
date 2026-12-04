@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { activity, applications } from "@/db/schema";
+import { activity, applications, deviceSnapshots } from "@/db/schema";
 import { getServerSession } from "@/lib/session";
 
 export async function GET() {
@@ -24,7 +24,35 @@ export async function GET() {
     .where(eq(applications.userId, session.user.id))
     .orderBy(desc(applications.updatedAt));
 
-  return NextResponse.json({ applications: rows });
+  const appIds = rows.map((r) => r.id);
+  const snapshotRows =
+    appIds.length > 0
+      ? await db
+          .select()
+          .from(deviceSnapshots)
+          .where(inArray(deviceSnapshots.applicationId, appIds))
+          .orderBy(desc(deviceSnapshots.lastSeenAt))
+      : [];
+
+  const enriched = rows.map((row) => {
+    const latestSnap = snapshotRows.find(
+      (s) =>
+        s.applicationId === row.id && typeof s.snapshot?.step === "number"
+    );
+    return {
+      ...row,
+      latestSnapshot: latestSnap
+        ? {
+            deviceId: latestSnap.deviceId,
+            deviceName: latestSnap.deviceName,
+            snapshot: latestSnap.snapshot,
+            lastSeenAt: latestSnap.lastSeenAt.toISOString(),
+          }
+        : null,
+    };
+  });
+
+  return NextResponse.json({ applications: enriched });
 }
 
 export async function POST() {

@@ -1,20 +1,30 @@
 "use client";
 
-import { Lock, ShieldAlert } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, Lock, ShieldAlert } from "lucide-react";
 import { useField } from "@/client/hooks";
-import type { CredoraLocalDb, LocalFieldRecord } from "@/client/local-db";
+import type {
+  CredoraLocalDb,
+  LocalAppCacheRecord,
+  LocalFieldRecord,
+} from "@/client/local-db";
 import type { PermissionsResult } from "@/lib/permissions";
+import type { DemoDecision } from "@/lib/decision";
 import { MoneyText } from "@/components/brand/money-text";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 interface StepReviewProps {
   db: CredoraLocalDb | null;
   appId: string;
+  application: LocalAppCacheRecord | undefined;
   fields: Record<string, LocalFieldRecord>;
   permissions: PermissionsResult;
+  isOnline: boolean;
+  onSyncBeforeSubmit: () => Promise<void>;
   lockedReason?: string;
   readOnly?: boolean;
 }
@@ -22,13 +32,62 @@ interface StepReviewProps {
 export function StepReview({
   db,
   appId,
+  application,
   fields,
   permissions,
+  isOnline,
+  onSyncBeforeSubmit,
   lockedReason,
   readOnly,
 }: StepReviewProps) {
   const consent = useField<boolean>(db, appId, "sign.consent", false);
   const typedName = useField<string>(db, appId, "sign.typedName", "");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  if (application?.status === "submitted") {
+    const decision = application.decision as DemoDecision | null | undefined;
+    return (
+      <div
+        data-testid="submitted-summary"
+        className="space-y-5 rounded-xl border border-orange-500/40 bg-orange-100/30 p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-5 w-5 text-orange-500" />
+            <h2 className="text-lg font-semibold text-charcoal-900">
+              Application submitted
+            </h2>
+          </div>
+          <Badge className="bg-charcoal-900 font-mono text-white">
+            {application.referenceNo}
+          </Badge>
+        </div>
+
+        {decision ? (
+          <div className="rounded-xl border border-cloud-200 bg-cloud-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-charcoal-900">
+                {decision.headline}
+              </p>
+              <span className="font-mono text-xs text-charcoal-600">
+                EMI <MoneyText amount={decision.monthlyEmi} />/mo · DTI{" "}
+                {decision.dtiPercent}%
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-charcoal-600">
+              {decision.summary}
+            </p>
+          </div>
+        ) : null}
+
+        <p className="text-xs text-charcoal-600">
+          This application is now read-only across all devices. Open the
+          Activity drawer in the header to view the full timeline.
+        </p>
+      </div>
+    );
+  }
 
   if (lockedReason) {
     return (
@@ -42,6 +101,37 @@ export function StepReview({
         <p className="mt-1.5 text-sm text-charcoal-600">{lockedReason}</p>
       </div>
     );
+  }
+
+  async function handleSubmit() {
+    if (!db) return;
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      await onSyncBeforeSubmit();
+      const res = await fetch(`/api/applications/${appId}/submit`, {
+        method: "POST",
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        application?: LocalAppCacheRecord;
+        decision?: DemoDecision;
+      };
+      if (!res.ok) {
+        setSubmitError(data.error ?? "Unable to submit application.");
+        return;
+      }
+      if (data.application) {
+        await db.appsCache.put({
+          ...data.application,
+          decision: data.decision as unknown as Record<string, unknown>,
+        });
+      }
+    } catch {
+      setSubmitError("Network error while submitting application.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const val = (id: string) => fields[id]?.value;
@@ -100,6 +190,7 @@ export function StepReview({
         <div className="flex items-start gap-3">
           <Checkbox
             id="sign.consent"
+            data-testid="sign-consent"
             checked={Boolean(consent.value)}
             disabled={readOnly}
             onCheckedChange={(checked) =>
@@ -129,14 +220,27 @@ export function StepReview({
           />
         </div>
 
-        {permissions.reasons.length > 0 ? (
+        {!isOnline ? (
+          <p className="text-xs text-orange-500">
+            Connect to the internet to submit your application.
+          </p>
+        ) : permissions.reasons.length > 0 ? (
           <p className="text-xs text-charcoal-600">
             {permissions.reasons[0]}
           </p>
         ) : null}
 
-        <Button type="button" disabled className="w-full">
-          Submit application (enabled in Phase 6)
+        {submitError ? (
+          <p className="text-xs text-red-600">{submitError}</p>
+        ) : null}
+
+        <Button
+          type="button"
+          disabled={!permissions.canSubmit || submitting || !isOnline}
+          onClick={() => void handleSubmit()}
+          className="w-full bg-charcoal-900 text-white hover:bg-charcoal-800"
+        >
+          {submitting ? "Submitting…" : "Submit application"}
         </Button>
       </div>
     </div>

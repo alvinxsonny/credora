@@ -16,9 +16,11 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { AuthGuard, type AuthGuardContext } from "@/components/auth/auth-guard";
 import { signOut } from "@/lib/auth-client";
 import { clearLocalUserMarker } from "@/lib/local-auth-marker";
-import { clearUserLocalDb, type LocalAppCacheRecord } from "@/client/local-db";
+import { clearUserLocalDb, getDeviceIdentity, type LocalAppCacheRecord } from "@/client/local-db";
+import type { OtherDeviceSnapshot } from "@/client/engine";
 import { useLocalDb } from "@/client/hooks";
 import { Logo } from "@/components/brand/logo";
+import { ResumeCard } from "@/components/sync/resume-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,6 +68,10 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
   const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
   const [pendingToDiscard, setPendingToDiscard] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
+  const [remoteResume, setRemoteResume] = useState<{
+    appId: string;
+    snapshot: OtherDeviceSnapshot;
+  } | null>(null);
 
   const cachedApps = useLiveQuery(
     async () => {
@@ -93,12 +99,37 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
           throw new Error("Failed to load applications");
         }
         const data = (await res.json()) as {
-          applications: LocalAppCacheRecord[];
+          applications: Array<
+            LocalAppCacheRecord & { latestSnapshot?: OtherDeviceSnapshot | null }
+          >;
         };
         if (!cancelled && db) {
+          const identity = await getDeviceIdentity(db);
           await db.appsCache.clear();
           if (data.applications?.length) {
-            await db.appsCache.bulkPut(data.applications);
+            await db.appsCache.bulkPut(
+              data.applications.map((a) => ({
+                id: a.id,
+                status: a.status,
+                referenceNo: a.referenceNo,
+                seq: a.seq,
+                createdAt: a.createdAt,
+                updatedAt: a.updatedAt,
+                submittedAt: a.submittedAt,
+              }))
+            );
+            const other = data.applications.find(
+              (a) =>
+                a.status === "draft" &&
+                a.latestSnapshot &&
+                a.latestSnapshot.deviceId !== identity.deviceId
+            );
+            if (other?.latestSnapshot) {
+              setRemoteResume({
+                appId: other.id,
+                snapshot: other.latestSnapshot,
+              });
+            }
           }
         }
       } catch {
@@ -233,6 +264,14 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
             {creating ? "Creating…" : "Start new application"}
           </Button>
         </div>
+
+        {remoteResume ? (
+          <ResumeCard
+            otherSnapshot={remoteResume.snapshot}
+            scenarioCount={0}
+            onResume={() => router.push(`/apply?a=${remoteResume.appId}`)}
+          />
+        ) : null}
 
         {demoCreds ? (
           <section className="rounded-xl border border-orange-500/30 bg-orange-100/40 p-5">

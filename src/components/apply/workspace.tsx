@@ -26,6 +26,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBar } from "@/components/sync/status-bar";
 import { ConflictCard } from "@/components/sync/conflict-card";
+import { ResumeCard } from "@/components/sync/resume-card";
+import { ActivityDrawer } from "@/components/sync/activity-drawer";
 import { Stepper } from "./stepper";
 import { StepPersonal } from "./step-personal";
 import { StepWork } from "./step-work";
@@ -60,6 +62,8 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
   const [step, setStep] = useState<StepNumber>(1);
   const [compareOpen, setCompareOpen] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<string | null>(null);
+  const [resumeDismissed, setResumeDismissed] = useState(false);
+  const [ownSnapUpdatedAt, setOwnSnapUpdatedAt] = useState<number>(0);
   const restoredForAppRef = useRef<string | null>(null);
   const permissionsRef = useRef(permissions);
   useEffect(() => {
@@ -79,6 +83,7 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
       restoredForAppRef.current = appId;
       if (!snap) return;
 
+      setOwnSnapUpdatedAt(snap.updatedAt);
       const currentPerms = permissionsRef.current;
       const unlocked = currentPerms.unlockedSteps;
       let targetStep = snap.step;
@@ -203,6 +208,74 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
   const currentMeta = STEPS.find((s) => s.step === step) ?? STEPS[0];
   const readOnly = application?.status === "submitted";
 
+  const latestOther =
+    sync.otherSnapshots.length > 0
+      ? [...sync.otherSnapshots].sort(
+          (a, b) =>
+            new Date(b.lastSeenAt).getTime() - new Date(a.lastSeenAt).getTime()
+        )[0]
+      : null;
+
+  const showResumeCard =
+    !resumeDismissed &&
+    latestOther !== null &&
+    (ownSnapUpdatedAt === 0 ||
+      new Date(latestOther.lastSeenAt).getTime() > ownSnapUpdatedAt);
+
+  const scenariosVal = fields["scratch.scenarios"]?.value;
+  const scenarioCount = Array.isArray(scenariosVal) ? scenariosVal.length : 0;
+
+  function handleResumeFromOther() {
+    if (!latestOther || !db || !appId) return;
+    const rawStep = Number(latestOther.snapshot?.step ?? 1) as StepNumber;
+    const unlocked = permissions.unlockedSteps;
+    let targetStep = rawStep;
+    if (!unlocked.includes(targetStep)) {
+      const nearest = unlocked[unlocked.length - 1] ?? 1;
+      setRestoreNotice(
+        `Step ${targetStep} is currently locked (${permissions.locks[targetStep] ?? "requirements incomplete"}). Moved to Step ${nearest}.`
+      );
+      targetStep = nearest;
+    }
+
+    const openPanels = (latestOther.snapshot?.openPanels ?? {}) as Record<
+      string,
+      boolean
+    >;
+    const scrollByStep = (latestOther.snapshot?.scrollByStep ?? {}) as Record<
+      string,
+      number
+    >;
+    const focusedFieldId =
+      typeof latestOther.snapshot?.focusedFieldId === "string"
+        ? latestOther.snapshot.focusedFieldId
+        : null;
+
+    setStep(targetStep);
+    setCompareOpen(Boolean(openPanels.compareTenures));
+    setResumeDismissed(true);
+
+    void saveSnapshotNow(db, appId, {
+      step: targetStep,
+      scrollByStep,
+      focusedFieldId,
+      openPanels,
+    });
+
+    restoreScrollAndFocus({
+      appId,
+      deviceId: sync.deviceId,
+      deviceName: sync.deviceName,
+      step: targetStep,
+      scrollByStep,
+      focusedFieldId,
+      openPanels,
+      activityOpen: false,
+      pendingCount: sync.pendingCount,
+      updatedAt: Date.now(),
+    });
+  }
+
   return (
     <div className="min-h-screen bg-cloud-50 text-charcoal-900">
       <header className="border-b border-cloud-200 bg-cloud-50">
@@ -213,20 +286,34 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
               {application?.referenceNo ?? `DRAFT-${appId.slice(0, 8)}`}
             </span>
           </div>
-          <Link href="/dashboard">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-cloud-200 bg-cloud-100"
-            >
-              <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-              Dashboard
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <ActivityDrawer appId={appId} />
+            <Link href="/dashboard">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-cloud-200 bg-cloud-100"
+              >
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                Dashboard
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        {showResumeCard && latestOther ? (
+          <ResumeCard
+            otherSnapshot={latestOther}
+            scenarioCount={scenarioCount}
+            onResume={handleResumeFromOther}
+            onStartStep1={() => {
+              handleSelectStep(1);
+              setResumeDismissed(true);
+            }}
+          />
+        ) : null}
         <StatusBar
           syncState={sync.syncState}
           simulatedOffline={sync.simulatedOffline}
@@ -330,14 +417,23 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
               />
             ) : null}
             {step === 4 ? (
-              <StepDocuments lockedReason={permissions.locks[4]} />
+              <StepDocuments
+                db={db}
+                appId={appId}
+                isOnline={effectiveOnline}
+                lockedReason={permissions.locks[4]}
+                readOnly={readOnly}
+              />
             ) : null}
             {step === 5 ? (
               <StepReview
                 db={db}
                 appId={appId}
+                application={application}
                 fields={fields}
                 permissions={permissions}
+                isOnline={effectiveOnline}
+                onSyncBeforeSubmit={() => sync.syncNow()}
                 lockedReason={permissions.locks[5]}
                 readOnly={readOnly}
               />
