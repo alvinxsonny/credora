@@ -24,7 +24,7 @@ export function EmiPreview() {
   return (
     <section
       id="calculator"
-      className="border-b border-cloud-200 px-4 py-16 sm:px-6 sm:py-20"
+      className="px-4 py-16 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_1.1fr]">

@@ -2,7 +2,7 @@ import { WifiOff, GitMerge } from "lucide-react";
 
 export function OfflineAndConflicts() {
   return (
-    <section className="border-b border-cloud-200 px-4 py-16 sm:px-6 sm:py-20">
+    <section className="px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-2">
         {/* Works offline */}
         <div className="rounded-xl border border-cloud-200 bg-cloud-100 p-6 sm:p-8">

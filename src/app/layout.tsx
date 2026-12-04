@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Credora — Credit That Moves You Forward",
+  title: "Credora",
   description:
     "A resilient, local-first loan application that never loses your place across devices or offline transitions.",
 };

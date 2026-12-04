@@ -4,13 +4,15 @@ import { Button } from "@/components/ui/button";
 
 export function LandingNavbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-cloud-200 bg-cloud-50/90 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-        <Logo href="/" size="md" />
+    <header className="sticky top-0 z-40 border-b border-cloud-200/80 bg-cloud-50/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <div className="flex items-center justify-start">
+          <Logo href="/" size="md" />
+        </div>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-6 text-sm text-charcoal-600 md:flex"
+          className="hidden items-center justify-center gap-7 text-sm font-medium text-charcoal-600 md:flex"
         >
           <a
             href="#how-it-works"
@@ -35,7 +37,7 @@ export function LandingNavbar() {
           </a>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2">
           <Link href="/sign-in">
             <Button
               variant="ghost"

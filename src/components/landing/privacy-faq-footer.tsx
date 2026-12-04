@@ -1,5 +1,6 @@
 import { ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { SectionDivider } from "@/components/landing/section-divider";
 
 const FAQS = [
   {
@@ -23,10 +24,7 @@ const FAQS = [
 export function PrivacyFaqFooter() {
   return (
     <>
-      <section
-        id="privacy"
-        className="border-b border-cloud-200 px-4 py-16 sm:px-6 sm:py-20"
-      >
+      <section id="privacy" className="px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl">
           <div className="rounded-xl border border-cloud-200 bg-cloud-100 p-6 sm:p-8">
             <div className="flex items-start gap-3">
@@ -51,10 +49,9 @@ export function PrivacyFaqFooter() {
         </div>
       </section>
 
-      <section
-        id="faq"
-        className="border-b border-cloud-200 px-4 py-16 sm:px-6 sm:py-20"
-      >
+      <SectionDivider />
+
+      <section id="faq" className="px-4 py-16 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="font-mono text-xs uppercase tracking-wider text-orange-500">
             FAQ
@@ -80,6 +77,8 @@ export function PrivacyFaqFooter() {
           </div>
         </div>
       </section>
+
+      <SectionDivider />
 
       <footer className="px-4 py-10 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">

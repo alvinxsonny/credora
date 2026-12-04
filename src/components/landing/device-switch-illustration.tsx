@@ -5,7 +5,7 @@ import { Laptop, Smartphone, CheckCircle2 } from "lucide-react";
 
 export function DeviceSwitchIllustration() {
   return (
-    <section className="border-b border-cloud-200 px-4 py-16 sm:px-6 sm:py-20">
+    <section className="px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto max-w-2xl text-center">
           <p className="font-mono text-xs uppercase tracking-wider text-orange-500">

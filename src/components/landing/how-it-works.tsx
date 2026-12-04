@@ -25,7 +25,7 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="border-b border-cloud-200 px-4 py-16 sm:px-6 sm:py-20"
+      className="px-4 py-16 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl">
