@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, Info, WifiOff, AlertTriangle } from "lucide-react";
 import type { AuthGuardContext } from "@/components/auth/auth-guard";
 import {
   useApplicationFields,
@@ -240,6 +240,36 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
           onSyncNow={() => void sync.syncNow()}
           onRenameDevice={sync.renameDevice}
         />
+
+        {!effectiveOnline ? (
+          <div className="flex items-center gap-2.5 rounded-xl border border-orange-500/30 bg-orange-100/50 px-4 py-3 text-xs text-charcoal-900">
+            <WifiOff className="h-4 w-4 shrink-0 text-orange-500" />
+            <span>
+              <strong>Offline</strong>, your work is saved on this device.
+              Changes will sync automatically when you reconnect.
+            </span>
+          </div>
+        ) : null}
+
+        {sync.syncState === "session_expired" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-500/40 bg-orange-100/60 px-4 py-3 text-xs text-charcoal-900">
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-orange-500" />
+              <span>
+                Session expired. Sign in again to sync {sync.pendingCount}{" "}
+                {sync.pendingCount === 1 ? "change" : "changes"}.
+              </span>
+            </div>
+            <Link href="/sign-in">
+              <Button
+                size="xs"
+                className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+              >
+                Sign in again
+              </Button>
+            </Link>
+          </div>
+        ) : null}
 
         <ConflictCard
           conflicts={conflictFields}

@@ -17,6 +17,40 @@ export function useLocalDb(userId: string | undefined): CredoraLocalDb | null {
   }, [userId]);
 }
 
+function broadcastFieldChange(appId: string, fieldId: string) {
+  if (typeof window === "undefined" || !("BroadcastChannel" in window)) return;
+  try {
+    const ch = new BroadcastChannel("credora-local-sync");
+    ch.postMessage({ appId, fieldId });
+    ch.close();
+  } catch {
+    // Ignore
+  }
+}
+
+function useBroadcastTick(appId: string | null): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (
+      !appId ||
+      typeof window === "undefined" ||
+      !("BroadcastChannel" in window)
+    ) {
+      return;
+    }
+    const ch = new BroadcastChannel("credora-local-sync");
+    ch.onmessage = (event: MessageEvent<{ appId?: string }>) => {
+      if (event.data?.appId === appId) {
+        setTick((t) => t + 1);
+      }
+    };
+    return () => {
+      ch.close();
+    };
+  }, [appId]);
+  return tick;
+}
+
 interface BootstrapResponse {
   application: LocalAppCacheRecord;
   fields: Array<{
@@ -156,12 +190,13 @@ export function useApplicationFields(
   db: CredoraLocalDb | null,
   appId: string | null
 ): Record<string, LocalFieldRecord> {
+  const bcTick = useBroadcastTick(appId);
   const rows = useLiveQuery(
     async () => {
       if (!db || !appId) return [];
       return db.fields.where("appId").equals(appId).toArray();
     },
-    [db, appId],
+    [db, appId, bcTick],
     [] as LocalFieldRecord[]
   );
 
@@ -184,12 +219,13 @@ export function useField<T = unknown>(
   setValue: (next: T, immediate?: boolean) => void;
   record: LocalFieldRecord | undefined;
 } {
+  const bcTick = useBroadcastTick(appId);
   const record = useLiveQuery(
     async () => {
       if (!db || !appId) return undefined;
       return db.fields.get([appId, fieldId]);
     },
-    [db, appId, fieldId]
+    [db, appId, fieldId, bcTick]
   );
 
   const fieldKey = `${appId ?? ""}:${fieldId}`;
@@ -222,6 +258,7 @@ export function useField<T = unknown>(
         updatedAt: Date.now(),
       });
       setDraft((prev) => (prev && prev.key === fieldKey ? null : prev));
+      broadcastFieldChange(appId, fieldId);
     },
     [db, appId, fieldId, fieldKey]
   );

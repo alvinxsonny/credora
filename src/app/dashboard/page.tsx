@@ -3,23 +3,33 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Copy, Check, LogOut, FileText, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Copy,
+  Check,
+  LogOut,
+  FileText,
+  Plus,
+  WifiOff,
+} from "lucide-react";
+import { useLiveQuery } from "dexie-react-hooks";
 import { AuthGuard, type AuthGuardContext } from "@/components/auth/auth-guard";
 import { signOut } from "@/lib/auth-client";
 import { clearLocalUserMarker } from "@/lib/local-auth-marker";
+import { clearUserLocalDb, type LocalAppCacheRecord } from "@/client/local-db";
+import { useLocalDb } from "@/client/hooks";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface ApplicationSummary {
-  id: string;
-  status: "draft" | "submitted";
-  referenceNo: string | null;
-  seq: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface DemoCredentials {
   email: string;
@@ -38,7 +48,7 @@ function getDemoCredsSnapshot(): string | null {
 
 function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
   const router = useRouter();
-  const [applications, setApplications] = useState<ApplicationSummary[]>([]);
+  const db = useLocalDb(ctx.userId);
   const [loadingApps, setLoadingApps] = useState(true);
   const [appsError, setAppsError] = useState<string | null>(null);
   const rawDemoCreds = useSyncExternalStore(
@@ -53,24 +63,27 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
     null
   );
   const [creating, setCreating] = useState(false);
+  const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
+  const [pendingToDiscard, setPendingToDiscard] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
 
-  async function handleCreateApplication() {
-    setCreating(true);
-    try {
-      const res = await fetch("/api/applications", { method: "POST" });
-      if (!res.ok) throw new Error("Failed to create application");
-      const data = (await res.json()) as { application: { id: string } };
-      router.push(`/apply?a=${data.application.id}`);
-    } catch {
-      setAppsError("Could not create a new application right now.");
-      setCreating(false);
-    }
-  }
+  const cachedApps = useLiveQuery(
+    async () => {
+      if (!db) return [];
+      const rows = await db.appsCache.toArray();
+      return rows.sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      );
+    },
+    [db],
+    [] as LocalAppCacheRecord[]
+  );
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      if (ctx.isOfflineFallback) {
+      if (ctx.isOfflineFallback || !navigator.onLine) {
         setLoadingApps(false);
         return;
       }
@@ -80,34 +93,75 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
           throw new Error("Failed to load applications");
         }
         const data = (await res.json()) as {
-          applications: ApplicationSummary[];
+          applications: LocalAppCacheRecord[];
         };
-        if (!cancelled) {
-          setApplications(data.applications ?? []);
+        if (!cancelled && db) {
+          await db.appsCache.clear();
+          if (data.applications?.length) {
+            await db.appsCache.bulkPut(data.applications);
+          }
         }
       } catch {
-        if (!cancelled) {
+        if (!cancelled && (!cachedApps || cachedApps.length === 0)) {
           setAppsError("Could not load applications right now.");
         }
       } finally {
         if (!cancelled) setLoadingApps(false);
       }
     }
-    load();
+    void load();
     return () => {
       cancelled = true;
     };
-  }, [ctx.isOfflineFallback]);
+  }, [ctx.isOfflineFallback, db]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function handleSignOut() {
-    clearLocalUserMarker();
+  async function handleCreateApplication() {
+    setCreating(true);
     try {
-      window.sessionStorage.removeItem("credora:demoCredentials");
+      const res = await fetch("/api/applications", { method: "POST" });
+      if (!res.ok) throw new Error("Failed to create application");
+      const data = (await res.json()) as {
+        application: LocalAppCacheRecord;
+      };
+      if (db) {
+        await db.appsCache.put(data.application);
+      }
+      router.push(`/apply?a=${data.application.id}`);
     } catch {
-      // Ignore
+      setAppsError("Could not create a new application right now.");
+      setCreating(false);
     }
-    await signOut();
-    router.replace("/sign-in");
+  }
+
+  async function performSignOut(clearLocal: boolean) {
+    setSigningOut(true);
+    try {
+      if (clearLocal) {
+        await clearUserLocalDb(ctx.userId);
+      }
+      clearLocalUserMarker();
+      try {
+        window.sessionStorage.removeItem("credora:demoCredentials");
+      } catch {
+        // Ignore
+      }
+      await signOut();
+      router.replace("/sign-in");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  async function handleSignOutClick() {
+    if (db) {
+      const dirtyCount = await db.fields.filter((f) => f.dirty).count();
+      if (dirtyCount > 0) {
+        setPendingToDiscard(dirtyCount);
+        setSignOutDialogOpen(true);
+        return;
+      }
+    }
+    await performSignOut(true);
   }
 
   async function copyText(text: string, field: "email" | "password") {
@@ -116,9 +170,11 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
       setCopiedField(field);
       setTimeout(() => setCopiedField(null), 1500);
     } catch {
-      // Ignore clipboard failure
+      // Ignore
     }
   }
+
+  const applications = cachedApps ?? [];
 
   return (
     <div className="min-h-screen bg-cloud-50 text-charcoal-900">
@@ -137,7 +193,7 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleSignOut}
+              onClick={() => void handleSignOutClick()}
               className="border-cloud-200 bg-cloud-100 text-charcoal-900 hover:bg-cloud-200/60"
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" />
@@ -148,6 +204,16 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+        {ctx.isOfflineFallback ? (
+          <div className="flex items-center gap-2.5 rounded-xl border border-orange-500/30 bg-orange-100/50 px-4 py-3 text-xs text-charcoal-900">
+            <WifiOff className="h-4 w-4 shrink-0 text-orange-500" />
+            <span>
+              <strong>Offline</strong>, your work is saved on this device.
+              Showing your cached applications.
+            </span>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-[-0.03em]">
@@ -210,12 +276,12 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
           </section>
         ) : null}
 
-        {loadingApps ? (
+        {loadingApps && applications.length === 0 ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Skeleton className="h-36 w-full rounded-xl bg-cloud-100" />
             <Skeleton className="h-36 w-full rounded-xl bg-cloud-100" />
           </div>
-        ) : appsError ? (
+        ) : appsError && applications.length === 0 ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
             {appsError}
           </div>
@@ -275,6 +341,50 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
           </div>
         )}
       </main>
+
+      <Dialog open={signOutDialogOpen} onOpenChange={setSignOutDialogOpen}>
+        <DialogContent className="border-cloud-200 bg-cloud-50">
+          <DialogHeader>
+            <DialogTitle>Unsynced local changes</DialogTitle>
+            <DialogDescription>
+              You have {pendingToDiscard} unsynced{" "}
+              {pendingToDiscard === 1 ? "change" : "changes"} on this device.
+              Signing out now will discard them unless you sync first.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={signingOut}
+              onClick={() => setSignOutDialogOpen(false)}
+            >
+              Stay signed in
+            </Button>
+            {applications[0] ? (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={signingOut}
+                onClick={() => {
+                  setSignOutDialogOpen(false);
+                  router.push(`/apply?a=${applications[0].id}`);
+                }}
+              >
+                Sync now
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={signingOut}
+              onClick={() => void performSignOut(true)}
+            >
+              Sign out and discard {pendingToDiscard} changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
