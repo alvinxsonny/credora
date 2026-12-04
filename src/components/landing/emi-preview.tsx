@@ -3,43 +3,19 @@
 import { useState } from "react";
 import { MoneyText } from "@/components/brand/money-text";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-const PRODUCTS = {
-  personal: { label: "Personal Loan", annualRate: 11.5 },
-  education: { label: "Education Loan", annualRate: 9.2 },
-  vehicle: { label: "Vehicle Loan", annualRate: 9.8 },
-} as const;
-
-type ProductKey = keyof typeof PRODUCTS;
-
-function calculatePreviewEmi(
-  principal: number,
-  annualRate: number,
-  tenureMonths: number
-) {
-  const r = annualRate / 12 / 100;
-  if (r === 0) {
-    const monthly = principal / tenureMonths;
-    return {
-      monthly,
-      totalPayable: principal,
-      totalInterest: 0,
-    };
-  }
-  const factor = Math.pow(1 + r, tenureMonths);
-  const monthly = (principal * r * factor) / (factor - 1);
-  const totalPayable = monthly * tenureMonths;
-  const totalInterest = totalPayable - principal;
-  return { monthly, totalPayable, totalInterest };
-}
+import {
+  calculateEmi,
+  LOAN_PRODUCTS,
+  type LoanProduct,
+} from "@/lib/emi";
 
 export function EmiPreview() {
-  const [product, setProduct] = useState<ProductKey>("personal");
+  const [product, setProduct] = useState<LoanProduct>("personal");
   const [amount, setAmount] = useState(500000);
   const [tenure, setTenure] = useState(36);
 
-  const selected = PRODUCTS[product];
-  const { monthly, totalInterest, totalPayable } = calculatePreviewEmi(
+  const selected = LOAN_PRODUCTS[product];
+  const { monthlyEmi: monthly, totalInterest, totalPayable } = calculateEmi(
     amount,
     selected.annualRate,
     tenure
@@ -71,7 +47,7 @@ export function EmiPreview() {
           <div className="rounded-xl border border-cloud-200 bg-cloud-100 p-6">
             <Tabs
               value={product}
-              onValueChange={(v) => setProduct(v as ProductKey)}
+              onValueChange={(v) => setProduct(v as LoanProduct)}
             >
               <TabsList className="grid w-full grid-cols-3 bg-cloud-200/70">
                 <TabsTrigger value="personal">Personal</TabsTrigger>
