@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, Check, LogOut, FileText } from "lucide-react";
+import { ArrowRight, Copy, Check, LogOut, FileText, Plus } from "lucide-react";
 import { AuthGuard, type AuthGuardContext } from "@/components/auth/auth-guard";
 import { signOut } from "@/lib/auth-client";
 import { clearLocalUserMarker } from "@/lib/local-auth-marker";
@@ -51,6 +52,20 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
   const [copiedField, setCopiedField] = useState<"email" | "password" | null>(
     null
   );
+  const [creating, setCreating] = useState(false);
+
+  async function handleCreateApplication() {
+    setCreating(true);
+    try {
+      const res = await fetch("/api/applications", { method: "POST" });
+      if (!res.ok) throw new Error("Failed to create application");
+      const data = (await res.json()) as { application: { id: string } };
+      router.push(`/apply?a=${data.application.id}`);
+    } catch {
+      setAppsError("Could not create a new application right now.");
+      setCreating(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -142,6 +157,15 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
               Demo environment only. Do not enter real personal data.
             </p>
           </div>
+          <Button
+            type="button"
+            disabled={creating || ctx.isOfflineFallback}
+            onClick={handleCreateApplication}
+            className="bg-charcoal-900 text-white hover:bg-charcoal-800"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            {creating ? "Creating…" : "Start new application"}
+          </Button>
         </div>
 
         {demoCreds ? (
@@ -238,9 +262,13 @@ function DashboardContent({ ctx }: { ctx: AuthGuardContext }) {
                   <span className="text-xs text-charcoal-600">
                     Updated {new Date(app.updatedAt).toLocaleDateString()}
                   </span>
-                  <span className="text-xs font-medium text-orange-500">
-                    Workspace ready in Phase 3
-                  </span>
+                  <Link
+                    href={`/apply?a=${app.id}`}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-orange-500 hover:text-orange-400"
+                  >
+                    {app.status === "submitted" ? "View" : "Continue"}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
             ))}
