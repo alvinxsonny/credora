@@ -2,7 +2,7 @@
 
 import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { useField } from "@/client/hooks";
-import type { CredoraLocalDb } from "@/client/local-db";
+import type { CredoraLocalDb, LocalFieldRecord } from "@/client/local-db";
 import {
   calculateEmi,
   LOAN_PRODUCTS,
@@ -13,11 +13,13 @@ import { MoneyText } from "@/components/brand/money-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldConflictBadge } from "@/components/sync/field-conflict-badge";
 
 interface StepLoanProps {
   db: CredoraLocalDb | null;
   appId: string;
   readOnly?: boolean;
+  fields?: Record<string, LocalFieldRecord>;
   compareOpen: boolean;
   onToggleCompare: (open: boolean) => void;
 }
@@ -26,6 +28,7 @@ export function StepLoan({
   db,
   appId,
   readOnly,
+  fields,
   compareOpen,
   onToggleCompare,
 }: StepLoanProps) {
@@ -179,7 +182,12 @@ export function StepLoan({
         </div>
 
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="loan.purpose">Purpose of loan</Label>
+          <Label htmlFor="loan.purpose">
+            Purpose of loan
+            <FieldConflictBadge
+              hasConflict={Boolean(fields?.["loan.purpose"]?.conflict)}
+            />
+          </Label>
           <Input
             id="loan.purpose"
             data-field-id="loan.purpose"

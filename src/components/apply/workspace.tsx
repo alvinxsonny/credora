@@ -11,6 +11,7 @@ import {
   useLocalDb,
   usePermissions,
 } from "@/client/hooks";
+import { useSyncEngine } from "@/client/engine";
 import {
   getOwnSnapshot,
   restoreScrollAndFocus,
@@ -23,6 +24,8 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBar } from "@/components/sync/status-bar";
+import { ConflictCard } from "@/components/sync/conflict-card";
 import { Stepper } from "./stepper";
 import { StepPersonal } from "./step-personal";
 import { StepWork } from "./step-work";
@@ -41,12 +44,17 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
     appId,
     isOnline
   );
+  const sync = useSyncEngine(db, appId);
   const fields = useApplicationFields(db, appId);
+  const effectiveOnline = isOnline && !sync.simulatedOffline;
   const permissions = usePermissions(
     db,
     appId,
     application?.status ?? "draft",
-    isOnline
+    effectiveOnline
+  );
+  const conflictFields = Object.values(fields).filter((f) =>
+    Boolean(f.conflict)
   );
 
   const [step, setStep] = useState<StepNumber>(1);
@@ -219,6 +227,25 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
       </header>
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        <StatusBar
+          syncState={sync.syncState}
+          simulatedOffline={sync.simulatedOffline}
+          pendingCount={sync.pendingCount}
+          conflictCount={sync.conflictCount}
+          lastSyncAt={sync.lastSyncAt}
+          deviceId={sync.deviceId}
+          deviceName={sync.deviceName}
+          devices={sync.devices}
+          onToggleSimulatedOffline={sync.setSimulatedOffline}
+          onSyncNow={() => void sync.syncNow()}
+          onRenameDevice={sync.renameDevice}
+        />
+
+        <ConflictCard
+          conflicts={conflictFields}
+          onResolve={sync.resolveFieldConflict}
+        />
+
         <Stepper
           currentStep={step}
           permissions={permissions}
@@ -247,16 +274,27 @@ export function ApplyWorkspace({ ctx }: { ctx: AuthGuardContext }) {
             </div>
 
             {step === 1 ? (
-              <StepPersonal db={db} appId={appId} readOnly={readOnly} />
+              <StepPersonal
+                db={db}
+                appId={appId}
+                readOnly={readOnly}
+                fields={fields}
+              />
             ) : null}
             {step === 2 ? (
-              <StepWork db={db} appId={appId} readOnly={readOnly} />
+              <StepWork
+                db={db}
+                appId={appId}
+                readOnly={readOnly}
+                fields={fields}
+              />
             ) : null}
             {step === 3 ? (
               <StepLoan
                 db={db}
                 appId={appId}
                 readOnly={readOnly}
+                fields={fields}
                 compareOpen={compareOpen}
                 onToggleCompare={handleToggleCompare}
               />

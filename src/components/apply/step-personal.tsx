@@ -2,18 +2,20 @@
 
 import { ShieldAlert } from "lucide-react";
 import { useField } from "@/client/hooks";
-import type { CredoraLocalDb } from "@/client/local-db";
+import type { CredoraLocalDb, LocalFieldRecord } from "@/client/local-db";
 import { validateFieldValue } from "@/lib/fields";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldConflictBadge } from "@/components/sync/field-conflict-badge";
 
 interface StepPersonalProps {
   db: CredoraLocalDb | null;
   appId: string;
   readOnly?: boolean;
+  fields?: Record<string, LocalFieldRecord>;
 }
 
-export function StepPersonal({ db, appId, readOnly }: StepPersonalProps) {
+export function StepPersonal({ db, appId, readOnly, fields }: StepPersonalProps) {
   const fullName = useField<string>(db, appId, "personal.fullName", "");
   const dob = useField<string>(db, appId, "personal.dob", "");
   const pan = useField<string>(db, appId, "personal.pan", "");
@@ -127,7 +129,10 @@ export function StepPersonal({ db, appId, readOnly }: StepPersonalProps) {
         </div>
 
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="personal.city">City</Label>
+          <Label htmlFor="personal.city">
+            City
+            <FieldConflictBadge hasConflict={Boolean(fields?.["personal.city"]?.conflict)} />
+          </Label>
           <Input
             id="personal.city"
             data-field-id="personal.city"

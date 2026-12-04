@@ -1,18 +1,20 @@
 "use client";
 
 import { useField } from "@/client/hooks";
-import type { CredoraLocalDb } from "@/client/local-db";
+import type { CredoraLocalDb, LocalFieldRecord } from "@/client/local-db";
 import { validateFieldValue } from "@/lib/fields";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldConflictBadge } from "@/components/sync/field-conflict-badge";
 
 interface StepWorkProps {
   db: CredoraLocalDb | null;
   appId: string;
   readOnly?: boolean;
+  fields?: Record<string, LocalFieldRecord>;
 }
 
-export function StepWork({ db, appId, readOnly }: StepWorkProps) {
+export function StepWork({ db, appId, readOnly, fields }: StepWorkProps) {
   const employmentType = useField<string>(
     db,
     appId,
@@ -81,7 +83,12 @@ export function StepWork({ db, appId, readOnly }: StepWorkProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="work.monthlyIncome">Monthly income (INR)</Label>
+        <Label htmlFor="work.monthlyIncome">
+          Monthly income (INR)
+          <FieldConflictBadge
+            hasConflict={Boolean(fields?.["work.monthlyIncome"]?.conflict)}
+          />
+        </Label>
         <Input
           id="work.monthlyIncome"
           data-field-id="work.monthlyIncome"
