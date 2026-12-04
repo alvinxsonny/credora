@@ -56,6 +56,7 @@ export class SyncEngine {
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private failureCount = 0;
   private destroyed = false;
+  private latestBeaconPayload: string | null = null;
   private onStatusChange: (patch: Partial<SyncStatusSnapshot>) => void;
 
   constructor(
@@ -72,6 +73,7 @@ export class SyncEngine {
     this.destroyed = false;
     window.addEventListener("online", this.handleOnline);
     window.addEventListener("offline", this.handleOffline);
+    window.addEventListener("pagehide", this.handlePageHide);
     document.addEventListener("visibilitychange", this.handleVisibility);
 
     void this.initAndSync();
@@ -83,8 +85,85 @@ export class SyncEngine {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     window.removeEventListener("online", this.handleOnline);
     window.removeEventListener("offline", this.handleOffline);
+    window.removeEventListener("pagehide", this.handlePageHide);
     document.removeEventListener("visibilitychange", this.handleVisibility);
   }
+
+  async prepareBeaconPayload() {
+    try {
+      const { deviceId, deviceName } = await getDeviceIdentity(this.db);
+      const cursorMeta = await this.db.meta.get(`cursor:${this.appId}`);
+      const cursor =
+        typeof cursorMeta?.value === "number" ? cursorMeta.value : 0;
+      const fieldRows = await this.db.fields
+        .where("appId")
+        .equals(this.appId)
+        .toArray();
+      const clientState: Client = { deviceId, cursor, fields: {} };
+      for (const row of fieldRows) {
+        clientState.fields[row.fieldId] = {
+          value: (row.value ?? null) as Json,
+          baseRev: row.baseRev,
+          dirty: row.dirty,
+          version: row.version,
+          conflict: row.conflict
+            ? {
+                serverValue: (row.conflict.serverValue ?? null) as Json,
+                serverRev: row.conflict.serverRev,
+              }
+            : undefined,
+        };
+      }
+      const ops = pendingOps(clientState);
+      const ownSnap = await getOwnSnapshot(this.db, this.appId);
+      const pendingCount = fieldRows.filter((f) => f.dirty).length;
+      if (ops.length === 0 && !ownSnap) {
+        this.latestBeaconPayload = null;
+        return;
+      }
+      this.latestBeaconPayload = JSON.stringify({
+        applicationId: this.appId,
+        deviceId,
+        deviceName,
+        since: cursor,
+        ops,
+        snapshot: ownSnap
+          ? {
+              step: ownSnap.step,
+              scrollByStep: ownSnap.scrollByStep,
+              focusedFieldId: ownSnap.focusedFieldId,
+              openPanels: ownSnap.openPanels,
+              activityOpen: ownSnap.activityOpen,
+              pendingCount,
+              updatedAt: ownSnap.updatedAt,
+              deviceId,
+              deviceName,
+            }
+          : undefined,
+      });
+    } catch {
+      // Ignore
+    }
+  }
+
+  private flushBeacon() {
+    if (
+      this.simulatedOffline ||
+      !navigator.onLine ||
+      !this.latestBeaconPayload ||
+      typeof navigator.sendBeacon !== "function"
+    ) {
+      return;
+    }
+    navigator.sendBeacon(
+      "/api/sync",
+      new Blob([this.latestBeaconPayload], { type: "application/json" })
+    );
+  }
+
+  private handlePageHide = () => {
+    this.flushBeacon();
+  };
 
   setSimulatedOffline(offline: boolean) {
     this.simulatedOffline = offline;
@@ -147,6 +226,10 @@ export class SyncEngine {
   };
 
   private handleVisibility = () => {
+    if (document.visibilityState === "hidden") {
+      this.flushBeacon();
+      return;
+    }
     if (
       document.visibilityState === "visible" &&
       navigator.onLine &&
@@ -404,8 +487,11 @@ export function useSyncEngine(
     };
   }, [db, appId]);
 
-  // Trigger debounced sync when local edits bump versions
+  // Trigger debounced sync when local edits bump versions, and keep beacon payload fresh
   useEffect(() => {
+    if (engineRef.current) {
+      void engineRef.current.prepareBeaconPayload();
+    }
     if (pendingCount > 0 && engineRef.current) {
       engineRef.current.scheduleDebouncedSync();
     }
