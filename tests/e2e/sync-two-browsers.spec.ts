@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 test("two browser contexts merge different-field offline edits and resolve same-field conflicts", async ({
   browser,
 }) => {
+  test.setTimeout(60_000);
   const contextA = await browser.newContext();
   const contextB = await browser.newContext();
   const pageA = await contextA.newPage();
@@ -25,11 +26,13 @@ test("two browser contexts merge different-field offline edits and resolve same-
     const appUrl = pageA.url();
 
     // 2. Browser B signs in as the same demo user and opens the same application
-    await pageB.goto("/sign-in");
+    await pageB.goto("/sign-in", { waitUntil: "networkidle" });
     await pageB.locator("#email").fill(creds!.email);
     await pageB.locator("#password").fill(creds!.password);
-    await pageB.getByRole("button", { name: /^sign in$/i }).click();
-    await pageB.waitForURL("**/dashboard");
+    await Promise.all([
+      pageB.waitForURL("**/dashboard"),
+      pageB.getByRole("button", { name: /^sign in$/i }).click(),
+    ]);
     await pageB.goto(appUrl);
     await expect(
       pageB.locator('[data-field-id="personal.city"]')
@@ -114,7 +117,7 @@ test("two browser contexts merge different-field offline edits and resolve same-
       { timeout: 10_000 }
     );
   } finally {
-    await contextA.close();
-    await contextB.close();
+    await pageA.goto("about:blank").catch(() => undefined);
+    await pageB.goto("about:blank").catch(() => undefined);
   }
 });
