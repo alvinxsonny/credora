@@ -21,9 +21,9 @@ export function DeviceSwitchIllustration() {
           </p>
         </div>
 
-        {/* Tightly grouped 3D Stage */}
+        {/* Balanced 3D Stage */}
         <div
-          className="mt-14 flex flex-col items-center justify-center gap-8 lg:flex-row lg:items-center lg:justify-center lg:gap-4"
+          className="mt-14 flex flex-col items-center justify-center gap-10 lg:flex-row lg:items-center lg:justify-center lg:gap-10"
           style={{ perspective: "1800px" }}
         >
           {/* ================= SLEEK 3D MACBOOK ================= */}
@@ -32,7 +32,7 @@ export function DeviceSwitchIllustration() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.5 }}
-            className="w-full max-w-[520px] shrink-0"
+            className="w-full max-w-[530px] shrink-0"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div
@@ -46,8 +46,8 @@ export function DeviceSwitchIllustration() {
                   <span className="h-1 w-1 rounded-full bg-[#3A3A42]" />
                 </div>
 
-                {/* Screen Glass + Credora App UI */}
-                <div className="relative overflow-hidden rounded-[7px] border border-cloud-200 bg-cloud-50">
+                {/* Screen Glass + Credora App UI (16:10 tall proportions) */}
+                <div className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[7px] border border-cloud-200 bg-cloud-50">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.07]"
@@ -73,12 +73,12 @@ export function DeviceSwitchIllustration() {
                   </div>
 
                   {/* Stepper + Form */}
-                  <div className="p-4">
+                  <div className="flex flex-1 flex-col justify-between p-5">
                     <div className="grid grid-cols-5 gap-1.5">
                       {[1, 2, 3, 4, 5].map((s) => (
                         <div
                           key={s}
-                          className={`flex h-5 items-center justify-center rounded border font-mono text-[10px] ${
+                          className={`flex h-6 items-center justify-center rounded border font-mono text-[10px] ${
                             s === 3
                               ? "border-orange-500 bg-orange-100/70 font-semibold text-charcoal-900"
                               : s < 3
@@ -97,7 +97,7 @@ export function DeviceSwitchIllustration() {
                       ))}
                     </div>
 
-                    <div className="mt-3.5 space-y-2.5">
+                    <div className="my-4 space-y-3">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-charcoal-900">
                           Step 3 of 5 · Loan details
@@ -107,31 +107,36 @@ export function DeviceSwitchIllustration() {
                         </span>
                       </div>
 
-                      <div className="rounded-lg border border-orange-500 bg-cloud-50 p-2.5 ring-2 ring-orange-500/15">
+                      <div className="rounded-lg border border-orange-500 bg-cloud-50 p-3.5 ring-2 ring-orange-500/15">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-medium text-charcoal-600">
+                          <span className="text-[11px] font-medium text-charcoal-600">
                             Loan amount (focused)
                           </span>
                           <span className="font-mono text-[10px] text-orange-500">
                             rev 14
                           </span>
                         </div>
-                        <div className="mt-0.5 flex items-center justify-between">
-                          <span className="font-mono text-base font-semibold tabular-nums text-charcoal-900">
+                        <div className="mt-1 flex items-center justify-between">
+                          <span className="font-mono text-lg font-semibold tabular-nums text-charcoal-900">
                             ₹6,50,000
                           </span>
-                          <span className="h-3.5 w-0.5 animate-pulse bg-orange-500" />
+                          <span className="h-4 w-0.5 animate-pulse bg-orange-500" />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 font-mono text-[10px]">
-                        <div className="rounded-md border border-cloud-200 bg-cloud-100 px-2.5 py-1.5 text-charcoal-600">
+                      <div className="grid grid-cols-2 gap-2.5 font-mono text-[11px]">
+                        <div className="rounded-md border border-cloud-200 bg-cloud-100 px-3 py-2 text-charcoal-600">
                           24 mo · ₹30,451/mo
                         </div>
-                        <div className="rounded-md border border-cloud-200 bg-cloud-100 px-2.5 py-1.5 text-charcoal-600">
+                        <div className="rounded-md border border-cloud-200 bg-cloud-100 px-3 py-2 text-charcoal-600">
                           36 mo · ₹21,430/mo
                         </div>
                       </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-cloud-200 pt-2.5 font-mono text-[10px] text-charcoal-600">
+                      <span>Personal Loan · 11.5% p.a.</span>
+                      <span>0 changes waiting</span>
                     </div>
                   </div>
                 </div>
@@ -171,7 +176,7 @@ export function DeviceSwitchIllustration() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="w-full max-w-[238px] shrink-0"
+            className="w-full max-w-[214px] shrink-0"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div
@@ -195,7 +200,7 @@ export function DeviceSwitchIllustration() {
               {/* Razor-thin Titanium Frame */}
               <div className="relative rounded-[2.1rem] border-[1.5px] border-[#3F3F46] bg-[#18181B] p-[4px] shadow-[16px_24px_48px_-14px_rgba(0,0,0,0.38)]">
                 {/* Screen Glass */}
-                <div className="relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-[1.85rem] bg-cloud-50 px-3.5 pb-2.5 pt-2">
+                <div className="relative flex min-h-[395px] flex-col justify-between overflow-hidden rounded-[1.85rem] bg-cloud-50 px-3 pb-2.5 pt-2">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.07]"
